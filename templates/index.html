@@ -3,37 +3,87 @@
 <head>
   <meta charset="utf-8">
   <title>Kakeibo</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #f5f5f5;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 16px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    .total {
+      font-size: 32px;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+    input {
+      padding: 6px;
+      margin: 4px 0;
+    }
+    button {
+      padding: 8px 16px;
+      margin-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #ccc;
+    }
+    th {
+      background-color: #eeeeee;
+      text-align: left;
+    }
+  </style>
 </head>
 
 <body>
   <h1>Kakeibo</h1>
-  <h2>Add expense</h2>
-  <form method="post">
-    Date: <input type="date" name="date" required><br>
-    Amount: <input type="number" name="amount" required><br>
-    Category: <input type="text" name="category" required><br>
-    Memo: <input type="text" name="memo"><br>
-    <button type="submit">Add</button>
-  </form>
+  <div class="card">
+    <h2>Total output</h2>
+    <div class="total">{{ total }}</div>
+  </div>
 
-  <h2>Total output: {{ total }} </h2>
+  <div class="card">
+    <h2>Add expense</h2>
+    <form method="post">
+      Date<br>
+      <input type="date" name="date" required><br>
+      Amount<br>
+      <input type="number" name="amount" required><br>
+      Category<br>
+      <input type="text" name="category" required><br>
+      Memo<br>
+      <input type="text" name="memo"><br>
+      <button type="submit">Add</button>
+    </form>
+  </div>
 
-  <h2>List</h2>
-  <table border="1">
-    <tr>
-      <th>Date</th>
-      <th>Amount</th>
-      <th>Category</th>
-      <th>Memo</th>
-    </tr>
-    {% for e in expenses %}
-    <tr>
-      <td>{{ e[0] }}</td>
-      <td>{{ e[1] }}</td>
-      <td>{{ e[2] }}</td>
-      <td>{{ e[3] }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+  <div class="card">
+    <h2>List</h2>
+    <table border="1">
+      <tr>
+        <th>Date</th>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Memo</th>
+      </tr>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e[0] }}</td>
+        <td>{{ e[1] }}</td>
+        <td>{{ e[2] }}</td>
+        <td>{{ e[3] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
 </body>
 </html>
