@@ -22,6 +22,18 @@
       font-weight: bold;
       color: #2e7d32;
     }
+    .chart-container {
+      position: relative;
+      margin: 0 auto;
+    }
+    .chart-container.small {
+      max-width: 400px;
+      height: 400px;
+    }
+    .chart-container.large {
+      max-width: 700px;
+      height: 400px;
+    }
     input {
       padding: 6px;
       margin: 4px 0;
@@ -54,12 +66,16 @@
 
   <div class="card">
     <h2>Category totals</h2>
-    <canvas id="categoryChart"></canvas>
+    <div class="chart-container small">
+      <canvas id="categoryChart"></canvas>
+    </div>
   </div>
 
   <div class="card">
     <h2>Monthly totals</h2>
-    <canvas id="monthlyChart"></canvas>
+    <div class="chart-container large">
+      <canvas id="monthlyChart"></canvas>
+    </div>
   </div>
 
   <div class="card">
@@ -127,7 +143,11 @@
   const ctx = document.getElementById('categoryChart');
   new Chart(ctx, {
     type: 'pie',
-    data: categoryData
+    data: categoryData,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
   });
   </script>
 
@@ -153,6 +173,8 @@
     type: "bar",
     data: monthlyData,
     options: {
+      responsive: true,
+      maintainAspectRatio: false,
       scales: {
         y: {
           beginAtZero: true
