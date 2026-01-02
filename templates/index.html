@@ -58,6 +58,11 @@
   </div>
 
   <div class="card">
+    <h2>Monthly totals</h2>
+    <canvas id="monthlyChart"></canvas>
+  </div>
+
+  <div class="card">
     <h2>Add expense</h2>
     <form method="post">
       Date<br>
@@ -114,5 +119,37 @@
     data: categoryData
   });
   </script>
+
+  <script>
+  const monthlyData = {
+    labels: [
+      {% for m in monthly_totals %}
+        "{{ m[0] }}",
+      {% endfor %}
+    ],
+    datasets: [{
+      label: "Monthly output",
+      data: [
+        {% for m in monthly_totals %}
+          {{ m[1] }},
+        {% endfor %}
+      ]
+    }]
+  };
+
+  const monthlyCtx = document.getElementById('monthlyChart');
+  new Chart(monthlyCtx, {
+    type: "bar",
+    data: monthlyData,
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+  </script>
+
 </body>
 </html>

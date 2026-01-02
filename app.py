@@ -53,8 +53,21 @@ def index():
     """)
     category_totals = c.fetchall()
 
+    c.execute("""
+        SELECT strftime('%Y-%m', date) AS month, SUM(amount)
+        FROM expenses
+        GROUP BY month
+        ORDER BY month
+    """)
+    monthly_totals = c.fetchall()
+
     conn.close()
-    return render_template("index.html", expenses=expenses, total=total, category_totals=category_totals)
+    return render_template("index.html",
+        expenses=expenses,
+        total=total,
+        category_totals=category_totals,
+        monthly_totals=monthly_totals
+    )
 
 if __name__ == "__main__":
     init_db()
