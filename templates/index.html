@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Kakeibo</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
       font-family: sans-serif;
@@ -52,6 +53,11 @@
   </div>
 
   <div class="card">
+    <h2>Category totals</h2>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+  <div class="card">
     <h2>Add expense</h2>
     <form method="post">
       Date<br>
@@ -85,5 +91,28 @@
       {% endfor %}
     </table>
   </div>
+
+  <script>
+  const categoryData = {
+    labels: [
+      {% for c in category_totals %}
+        "{{ c[0] }}",
+      {% endfor %}
+    ],
+    datasets: [{
+      data: [
+        {% for c in category_totals %}
+          {{ c[1] }},
+        {% endfor %}
+      ]
+    }]
+  };
+
+  const ctx = document.getElementById('categoryChart');
+  new Chart(ctx, {
+    type: 'pie',
+    data: categoryData
+  });
+  </script>
 </body>
 </html>

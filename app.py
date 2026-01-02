@@ -46,8 +46,15 @@ def index():
     c.execute("SELECT SUM(amount) FROM expenses")
     total = c.fetchone()[0] or 0
 
+    c.execute("""
+        SELECT category, SUM(amount)
+        FROM expenses
+        GROUP BY category
+    """)
+    category_totals = c.fetchall()
+
     conn.close()
-    return render_template("index.html", expenses=expenses, total=total)
+    return render_template("index.html", expenses=expenses, total=total, category_totals=category_totals)
 
 if __name__ == "__main__":
     init_db()
