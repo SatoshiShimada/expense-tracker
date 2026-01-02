@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Kakeibo</title>
+</head>
+
+<body>
+  <h1>Kakeibo</h1>
+  <h2>Add expense</h2>
+  <form method="post">
+    Date: <input type="date" name="date" required><br>
+    Amount: <input type="number" name="amount" required><br>
+    Category: <input type="text" name="category" required><br>
+    Memo: <input type="text" name="memo"><br>
+    <button type="submit">Add</button>
+  </form>
+
+  <h2>Total output: {{ total }} </h2>
+
+  <h2>List</h2>
+  <table border="1">
+    <tr>
+      <th>Date</th>
+      <th>Amount</th>
+      <th>Category</th>
+      <th>Memo</th>
+    </tr>
+    {% for e in expenses %}
+    <tr>
+      <td>{{ e[0] }}</td>
+      <td>{{ e[1] }}</td>
+      <td>{{ e[2] }}</td>
+      <td>{{ e[3] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
