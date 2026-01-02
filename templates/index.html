@@ -63,6 +63,17 @@
   </div>
 
   <div class="card">
+    <h2>Data management</h2>
+    <a href="/export">
+      <button>Export CSV</button>
+    </a>
+    <form action="/import" method="post" enctype="multipart/form-data" style="margin-top: 10px;">
+      <input type="file" name="file" accept=".csv" required>
+      <button type="submit">Import CSV</button>
+    </form>
+  </div>
+
+  <div class="card">
     <h2>Add expense</h2>
     <form method="post">
       Date<br>

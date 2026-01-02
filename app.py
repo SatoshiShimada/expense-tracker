@@ -1,4 +1,7 @@
-from flask import Flask, render_template, request, redirect
+import csv
+import io
+
+from flask import Flask, render_template, request, redirect, send_file
 
 import sqlite3
 
@@ -68,6 +71,56 @@ def index():
         category_totals=category_totals,
         monthly_totals=monthly_totals
     )
+
+@app.route("/export")
+def export_csv():
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("SELECT date, amount, category, memo FROM expenses")
+    rows = c.fetchall()
+    conn.close()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["date", "amount", "category", "memo"])
+    writer.writerows(rows)
+    
+    output.seek(0)
+
+    return send_file(
+        io.BytesIO(output.getvalue().encode("utf-8")),
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name="kakeibo.csv"
+    )
+
+@app.route("/import", methods=["POST"])
+def import_csv():
+    file = request.files["file"]
+    if not file:
+        return redirect("/")
+
+    stream = io.StringIO(file.stream.read().decode("utf-8"))
+    reader = csv.DictReader(stream)
+
+    conn = get_db()
+    c = conn.cursor()
+
+    for row in reader:
+        c.execute(
+            "INSERT INTO expenses (date, amount, category, memo) VALUES (?, ?, ?, ?)",
+            (
+                row["date"],
+                int(row["amount"]),
+                row["category"],
+                row.get("memo", "")
+            )
+        )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/")
 
 if __name__ == "__main__":
     init_db()
