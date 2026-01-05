@@ -90,6 +90,38 @@
   </div>
 
   <div class="card">
+    <h2>Add expense from preset</h2>
+    <label>Preset</label><br>
+    <select id="presetSelect">
+      <option value="">-- Select --</Option>
+      {% for p in presets %}
+      <option
+          data-category="{{ p[2] }}"
+          data-amount="{{ p[3] }}"
+          data-memo="{{ p[4] }}"
+      >
+          {{ p[1] }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <button type="button" onclick="applyPreset()">Apply</button>
+
+    <form method="post">
+      Date<br>
+      <input type="date" name="date" id="date" required><br>
+      Amount<br>
+      <input type="number" name="amount" id="amount" required><br>
+      Category<br>
+      <input type="text" name="category" id="category" required><br>
+      Memo<br>
+      <input type="text" name="memo" id="memo"><br>
+
+      <button type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="card">
     <h2>Add expense</h2>
     <form method="post">
       Date<br>
@@ -122,6 +154,21 @@
       </tr>
       {% endfor %}
     </table>
+  </div>
+
+  <div class="card">
+    <h2>Preset management</h2>
+    <form action="/add_preset" method="post">
+      Shop name<br>
+      <input type="text" name="name" required><br>
+      Category<br>
+      <input type="text" name="category" required><br>
+      Amount<br>
+      <input type="number" name="amount"><br>
+      Memo<br>
+      <input type="text" name="memo"<br>
+      <button type="submit">Add preset</button>
+    </form>
   </div>
 
   <script>
@@ -182,6 +229,19 @@
       }
     }
   });
+  </script>
+
+  <script>
+  function applyPreset() {
+        const select = document.getElementById("presetSelect");
+        const option = select.options[select.selectedIndex];
+
+        if (!option.value && !option.dataset.category) return;
+
+        document.getElementById("category").value = option.dataset.category || "";
+        document.getElementById("amount").value = option.dataset.amount || "";
+        document.getElementById("memo").value = option.dataset.memo || option.text;
+  }
   </script>
 
 </body>

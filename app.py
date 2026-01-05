@@ -14,14 +14,25 @@ def get_db():
 def init_db():
     conn = get_db()
     c = conn.cursor()
+
     c.execute("""
         CREATE TABLE IF NOT EXISTS expenses(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT NOT NULL,
-        amount INTEGER NOT NULL,
-        category TEXT NOT NULL,
-        memo TEXT
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            memo TEXT
     )
+    """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS presets(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            amount INTEGER,
+            memo TEXT
+        )
     """)
     conn.commit()
     conn.close()
@@ -64,12 +75,16 @@ def index():
     """)
     monthly_totals = c.fetchall()
 
+    c.execute("SELECT id, name, category, amount, memo FROM presets")
+    presets = c.fetchall()
+
     conn.close()
     return render_template("index.html",
         expenses=expenses,
         total=total,
         category_totals=category_totals,
-        monthly_totals=monthly_totals
+        monthly_totals=monthly_totals,
+        presets=presets
     )
 
 @app.route("/export")
@@ -120,6 +135,23 @@ def import_csv():
     conn.commit()
     conn.close()
 
+    return redirect("/")
+
+@app.route("/add_preset", methods=["POST"])
+def add_preset():
+    conn = get_db()
+    c = conn.cursor()
+    c.execute(
+            "INSERT INTO presets (name, category, amount, memo) VALUES (?, ?, ?, ?)",
+            (
+                request.form["name"],
+                request.form["category"],
+                request.form["amount"] or None,
+                request.form["memo"],
+            )
+    )
+    conn.commit()
+    conn.close()
     return redirect("/")
 
 if __name__ == "__main__":
