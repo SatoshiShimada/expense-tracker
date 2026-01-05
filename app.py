@@ -34,6 +34,26 @@ def init_db():
             memo TEXT
         )
     """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS categories(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE
+        )
+    """)
+
+    c.executemany(
+        "INSERT OR IGNORE INTO categories (name) VALUES (?)",
+        [
+            ("Food",),
+            ("Train",),
+            ("Daily goods",),
+            ("Hobby",),
+            ("Gas",),
+            ("House",),
+        ]
+    )
+
     conn.commit()
     conn.close()
 
@@ -78,13 +98,17 @@ def index():
     c.execute("SELECT id, name, category, amount, memo FROM presets")
     presets = c.fetchall()
 
+    c.execute("SELECT name FROM categories ORDER BY name")
+    categories = [ row[0] for row in c.fetchall() ]
+
     conn.close()
     return render_template("index.html",
         expenses=expenses,
         total=total,
         category_totals=category_totals,
         monthly_totals=monthly_totals,
-        presets=presets
+        presets=presets,
+        categories=categories
     )
 
 @app.route("/export")
@@ -151,6 +175,18 @@ def add_preset():
             )
     )
     conn.commit()
+    conn.close()
+    return redirect("/")
+
+@app.route("/add_category", methods=["POST"])
+def add_category():
+    conn = get_db()
+    c = conn.cursor()
+    try:
+        c.execute("INSERT INTO categories (name) VALUES (?)", (request.form["name"],))
+        conn.commit()
+    except sqlite3.IntegrityError:
+        pass
     conn.close()
     return redirect("/")
 

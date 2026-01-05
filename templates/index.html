@@ -128,8 +128,14 @@
       <input type="date" name="date" required><br>
       Amount<br>
       <input type="number" name="amount" required><br>
-      Category<br>
-      <input type="text" name="category" required><br>
+      <label>Category</label><br>
+      <select name="category" id="category" required>
+        <option value="">-- Select --</option>
+        {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+      <br>
       Memo<br>
       <input type="text" name="memo"><br>
       <button type="submit">Add</button>
@@ -161,13 +167,26 @@
     <form action="/add_preset" method="post">
       Shop name<br>
       <input type="text" name="name" required><br>
-      Category<br>
-      <input type="text" name="category" required><br>
+      <label>Category</label><br>
+      <select name="category" required>
+        {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+      <br>
       Amount<br>
       <input type="number" name="amount"><br>
       Memo<br>
       <input type="text" name="memo"<br>
       <button type="submit">Add preset</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Category management</h2>
+    <form action="/add_category" method="post">
+      <input type="text" name="name" placeholder="Category name" required>
+      <button type="submit">Add</button>
     </form>
   </div>
 
@@ -236,9 +255,9 @@
         const select = document.getElementById("presetSelect");
         const option = select.options[select.selectedIndex];
 
-        if (!option.value && !option.dataset.category) return;
+        if (!option.dataset.category) return;
 
-        document.getElementById("category").value = option.dataset.category || "";
+        document.getElementById("category").value = option.dataset.category;
         document.getElementById("amount").value = option.dataset.amount || "";
         document.getElementById("memo").value = option.dataset.memo || option.text;
   }
