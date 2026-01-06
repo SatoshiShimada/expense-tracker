@@ -74,7 +74,7 @@ def index():
         conn.commit()
         return redirect("/")
 
-    c.execute("SELECT date, amount, category, memo FROM expenses ORDER BY date DESC")
+    c.execute("SELECT id, date, amount, category, memo FROM expenses ORDER BY date DESC")
     expenses = c.fetchall()
 
     c.execute("SELECT SUM(amount) FROM expenses")
@@ -187,6 +187,57 @@ def add_category():
         conn.commit()
     except sqlite3.IntegrityError:
         pass
+    conn.close()
+    return redirect("/")
+
+@app.route("/edit/<int:expense_id>")
+def edit(expense_id):
+    conn = get_db()
+    c = conn.cursor()
+
+    c.execute(
+        "SELECT id, date, amount, category, memo FROM expenses WHERE id = ?",
+        (expense_id,)
+    )
+    expense = c.fetchone()
+
+    c.execute("SELECT name FROM categories ORDER BY name")
+    categories = [ row[0] for row in c.fetchall() ]
+
+    conn.close()
+    return render_template(
+        "edit.html",
+        expense=expense,
+        categories=categories
+    )
+
+@app.route("/update/<int:expense_id>", methods=["POST"])
+def update(expense_id):
+    conn = get_db()
+    c = conn.cursor()
+
+    c.execute("""
+        UPDATE expenses
+        SET date = ?, amount = ?, category = ?, memo = ?
+        WHERE id = ?
+    """, (
+        request.form["date"],
+        request.form["amount"],
+        request.form["category"],
+        request.form["memo"],
+        expense_id
+    ))
+
+    conn.commit()
+    conn.close()
+    return redirect("/")
+
+@app.route("/delete/<int:expense_id>", methods=["POST"])
+def delete(expense_id):
+    conn = get_db()
+    c = conn.cursor()
+    c.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
+    conn.commit()
     conn.close()
     return redirect("/")
 

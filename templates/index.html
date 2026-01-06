@@ -153,10 +153,18 @@
       </tr>
       {% for e in expenses %}
       <tr>
-        <td>{{ e[0] }}</td>
         <td>{{ e[1] }}</td>
         <td>{{ e[2] }}</td>
         <td>{{ e[3] }}</td>
+        <td>{{ e[4] }}</td>
+        <td>
+          <a href="/edit/{{ e[0] }}">
+            <button>Edit</button>
+          </a>
+          <form action="/delete/{{ e[0] }}" method="post" style="display:inline;" onsubmit="return confirm('Delete ?');">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
       </tr>
       {% endfor %}
     </table>

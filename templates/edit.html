@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <title>Edit expense</title>
+  </head>
+  <body>
+    <h1>Edit expense</h1>
+    
+    <form action="/update/{{ expense[0] }}" method="post">
+      Date<br>
+      <input type="date" name="date" value="{{ expense[1] }}" required><br>
+      Amount<br>
+      <input type="number" name="amount" value="{{ expense[2] }}" required><br>
+      Category<br>
+      <select name="category" required>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if c == expense[3] %}selected{% endif %}>
+            {{ c }}
+          </option>
+        {% endfor %}
+      </select><br>
+      Memo<br>
+      <input type="text" name="memo" value="{{ expense[4] }}"><br>
+
+      <button type="submit">Save</button>
+      <a href="/">Cancel</a>
+    </form>
+  </body>
+</html>
