@@ -17,13 +17,24 @@ def init_db():
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS expenses(
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            date TEXT NOT NULL,
-            amount INTEGER NOT NULL,
-            category TEXT NOT NULL,
-            memo TEXT
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        category TEXT NOT NULL,
+        memo TEXT,
+        summary TEXT,
+        payment_method TEXT
     )
     """)
+
+    # migration
+    existing_columns = [
+        row[1] for row in c.execute("PRAGMA table_info(expenses)")
+    ]
+    if "summary" not in existing_columns:
+        c.execute("ALTER TABLE expenses ADD COLUMN summary TEXT")
+    if "payment_method" not in existing_columns:
+        c.execute("ALTER TABLE expenses ADD COLUMN payment_method TEXT")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS presets(
@@ -67,14 +78,16 @@ def index():
         amount = request.form["amount"]
         category = request.form["category"]
         memo = request.form["memo"]
+        summary = request.form["summary"]
+        payment_method = request.form["payment_method"]
 
         c.execute(
-            "INSERT INTO expenses (date, amount, category, memo) VALUES (?, ?, ?, ?)",
-            (date, amount, category, memo))
+            "INSERT INTO expenses (date, amount, category, memo, summary, payment_method) VALUES (?, ?, ?, ?, ?, ?)",
+            (date, amount, category, memo, summary, payment_method))
         conn.commit()
         return redirect("/")
 
-    c.execute("SELECT id, date, amount, category, memo FROM expenses ORDER BY date DESC")
+    c.execute("SELECT id, date, amount, category, memo, summary, payment_method FROM expenses ORDER BY date DESC")
     expenses = c.fetchall()
 
     c.execute("SELECT SUM(amount) FROM expenses")
@@ -218,13 +231,15 @@ def update(expense_id):
 
     c.execute("""
         UPDATE expenses
-        SET date = ?, amount = ?, category = ?, memo = ?
+        SET date = ?, amount = ?, category = ?, memo = ?, summary = ?, payment_method = ?
         WHERE id = ?
     """, (
         request.form["date"],
         request.form["amount"],
         request.form["category"],
         request.form["memo"],
+        request.form["summary"],
+        request.form["payment_method"],
         expense_id
     ))
 

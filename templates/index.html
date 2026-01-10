@@ -138,6 +138,16 @@
       <br>
       Memo<br>
       <input type="text" name="memo"><br>
+      Summary<br>
+      <input type="text" name="summary" placeholder="Summary"><br>
+      <select name="payment_method">
+        <option value="">Payment method</option>
+        <option value="cash">Cash</option>
+        <option value="credit_card">Credit card</option>
+        <option value="Suica">Suica</option>
+        <option value="Others">Other</option>
+      </select>
+      <br>
       <button type="submit">Add</button>
     </form>
   </div>
@@ -150,6 +160,8 @@
         <th>Amount</th>
         <th>Category</th>
         <th>Memo</th>
+        <th>Summary</th>
+        <th>Payment method</th>
       </tr>
       {% for e in expenses %}
       <tr>
@@ -157,6 +169,8 @@
         <td>{{ e[2] }}</td>
         <td>{{ e[3] }}</td>
         <td>{{ e[4] }}</td>
+        <td>{{ e[5] }}</td>
+        <td>{{ e[6] }}</td>
         <td>
           <a href="/edit/{{ e[0] }}">
             <button>Edit</button>
