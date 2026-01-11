@@ -128,13 +128,13 @@ def index():
 def export_csv():
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT date, amount, category, memo FROM expenses")
+    c.execute("SELECT date, amount, category, memo, summary, payment_method FROM expenses")
     rows = c.fetchall()
     conn.close()
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["date", "amount", "category", "memo"])
+    writer.writerow(["date", "amount", "category", "memo", "summary", "payment_method"])
     writer.writerows(rows)
     
     output.seek(0)
@@ -160,12 +160,14 @@ def import_csv():
 
     for row in reader:
         c.execute(
-            "INSERT INTO expenses (date, amount, category, memo) VALUES (?, ?, ?, ?)",
+            "INSERT INTO expenses (date, amount, category, memo, summary, payment_method) VALUES (?, ?, ?, ?, ?, ?)",
             (
                 row["date"],
                 int(row["amount"]),
                 row["category"],
-                row.get("memo", "")
+                row.get("memo", ""),
+                row.get("summary"),
+                row.get("payment_method")
             )
         )
 

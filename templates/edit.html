@@ -22,6 +22,17 @@
       </select><br>
       Memo<br>
       <input type="text" name="memo" value="{{ expense[4] }}"><br>
+      Summary<br>
+      <input type="text" name="summary" value="{{ expense[5] }}"><br>
+      Payment method<br>
+      <select name="payment_method">
+        {% for m in ["Cash", "Credit card", "Suica"] %}
+          <option value="{{ m }}"
+            {% if m == expense[6] %}selected{% endif %}>
+            {{ m }}
+          </option>
+        {% endfor %}
+      </select>
 
       <button type="submit">Save</button>
       <a href="/">Cancel</a>
