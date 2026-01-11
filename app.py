@@ -115,12 +115,13 @@ def index():
     c.execute("SELECT id, date, amount, category, memo, summary, payment_method FROM expenses ORDER BY date DESC")
     expenses = c.fetchall()
 
-    c.execute("SELECT SUM(amount) FROM expenses")
+    c.execute("SELECT SUM(amount) FROM expenses WHERE amount < 0")
     total = c.fetchone()[0] or 0
 
     c.execute("""
         SELECT category, SUM(amount)
         FROM expenses
+        WHERE amount < 0
         GROUP BY category
     """)
     category_totals = c.fetchall()
@@ -128,6 +129,7 @@ def index():
     c.execute("""
         SELECT strftime('%Y-%m', date) AS month, SUM(amount)
         FROM expenses
+        WHERE amount < 0
         GROUP BY month
         ORDER BY month
     """)
