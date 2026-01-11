@@ -10,8 +10,18 @@
     <form action="/update/{{ expense[0] }}" method="post">
       Date<br>
       <input type="date" name="date" value="{{ expense[1] }}" required><br>
+      Summary<br>
+      <input type="text" name="summary" value="{{ expense[5] }}"><br>
       Amount<br>
       <input type="number" name="amount" value="{{ expense[2] }}" required><br>
+      Payment method<br>
+      <select name="payment_method" required>
+        {% for m in payment_methods %}
+          <option value="{{ m }}" {% if m == expense[6] %}selected{% endif %}>
+            {{ m }}
+          </option>
+        {% endfor %}
+      </select><br>
       Category<br>
       <select name="category" required>
         {% for c in categories %}
@@ -22,16 +32,6 @@
       </select><br>
       Memo<br>
       <input type="text" name="memo" value="{{ expense[4] }}"><br>
-      Summary<br>
-      <input type="text" name="summary" value="{{ expense[5] }}"><br>
-      Payment method<br>
-      <select name="payment_method" required>
-        {% for m in payment_methods %}
-          <option value="{{ m }}" {% if m == expense[6] %}selected{% endif %}>
-            {{ m }}
-          </option>
-        {% endfor %}
-      </select><br>
 
       <button type="submit">Save</button>
       <a href="/">Cancel</a>

@@ -157,20 +157,20 @@
     <table border="1">
       <tr>
         <th>Date</th>
+        <th>Summary</th>
         <th>Amount</th>
+        <th>Payment method</th>
         <th>Category</th>
         <th>Memo</th>
-        <th>Summary</th>
-        <th>Payment method</th>
       </tr>
       {% for e in expenses %}
       <tr>
         <td>{{ e[1] }}</td>
+        <td>{{ e[5] }}</td>
         <td style="background-color: {{ '#ffe5ff' if e[2] < 0 else '#e5ffe5' }}">{{ e[2] }}</td>
+        <td>{{ e[6] }}</td>
         <td>{{ e[3] }}</td>
         <td>{{ e[4] }}</td>
-        <td>{{ e[5] }}</td>
-        <td>{{ e[6] }}</td>
         <td>
           <a href="/edit/{{ e[0] }}">
             <button>Edit</button>
