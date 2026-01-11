@@ -81,12 +81,38 @@ def init_db():
     c.executemany(
         "INSERT OR IGNORE INTO categories (name) VALUES (?)",
         [
-            ("Food",),
-            ("Train",),
-            ("Daily goods",),
-            ("Hobby",),
-            ("Gas",),
-            ("House",),
+            ("食費",),
+            ("移動費",),
+            ("遊興費",),
+            ("生活必需品",),
+            ("車",),
+            ("薬代",),
+            ("雑費",),
+            ("家賃",),
+            ("水道光熱費",),
+        ]
+    )
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS payment_methods(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE
+        )
+    """)
+
+    c.executemany(
+        "INSERT OR IGNORE INTO payment_methods (name) VALUES (?)",
+        [
+            ("現金",),
+            ("amex",),
+            ("Mobile PASMO",),
+            ("つけ",),
+            ("jcb",),
+            ("口座",),
+            ("waon",),
+            ("イオンカード",),
+            ("View card gold",),
+            ("Suica",),
         ]
     )
 
