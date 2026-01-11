@@ -84,12 +84,15 @@ def init_db():
             ("食費",),
             ("移動費",),
             ("遊興費",),
+            ("日用品",),
             ("生活必需品",),
             ("車",),
             ("薬代",),
             ("雑費",),
-            ("家賃",),
+            ("給与",),
+            ("雑収入",),
             ("水道光熱費",),
+            ("家賃",),
         ]
     )
 
@@ -167,6 +170,9 @@ def index():
     c.execute("SELECT name FROM categories ORDER BY name")
     categories = [ row[0] for row in c.fetchall() ]
 
+    c.execute("SELECT name FROM payment_methods ORDER BY name")
+    payment_methods = [ row[0] for row in c.fetchall() ]
+
     conn.close()
     return render_template("index.html",
         expenses=expenses,
@@ -174,7 +180,8 @@ def index():
         category_totals=category_totals,
         monthly_totals=monthly_totals,
         presets=presets,
-        categories=categories
+        categories=categories,
+        payment_methods=payment_methods
     )
 
 @app.route("/export")
@@ -258,6 +265,18 @@ def add_category():
     conn.close()
     return redirect("/")
 
+@app.route("/add_payment_method", methods=["POST"])
+def add_payment_method():
+    conn = get_db()
+    c = conn.cursor()
+    try:
+        c.execute("INSERT INTO payment_methods (name) VALUES (?)", (request.form["name"],))
+        conn.commit()
+    except sqlite3.IngegrityError:
+        pass
+    conn.close()
+    return redirect("/")
+
 @app.route("/edit/<int:expense_id>")
 def edit(expense_id):
     conn = get_db()
@@ -272,11 +291,15 @@ def edit(expense_id):
     c.execute("SELECT name FROM categories ORDER BY name")
     categories = [ row[0] for row in c.fetchall() ]
 
+    c.execute("SELECT name FROM payment_methods ORDER BY name")
+    payment_methods = [ row[0] for row in c.fetchall() ]
+
     conn.close()
     return render_template(
         "edit.html",
         expense=expense,
-        categories=categories
+        categories=categories,
+        payment_methods=payment_methods
     )
 
 @app.route("/update/<int:expense_id>", methods=["POST"])

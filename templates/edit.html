@@ -25,10 +25,9 @@
       Summary<br>
       <input type="text" name="summary" value="{{ expense[5] }}"><br>
       Payment method<br>
-      <select name="payment_method">
-        {% for m in ["Cash", "Credit card", "Suica"] %}
-          <option value="{{ m }}"
-            {% if m == expense[6] %}selected{% endif %}>
+      <select name="payment_method" required>
+        {% for m in payment_methods %}
+          <option value="{{ m }}" {% if m == expense[6] %}selected{% endif %}>
             {{ m }}
           </option>
         {% endfor %}

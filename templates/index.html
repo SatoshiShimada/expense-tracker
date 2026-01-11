@@ -140,12 +140,12 @@
       <input type="text" name="memo"><br>
       Summary<br>
       <input type="text" name="summary" placeholder="Summary"><br>
-      <select name="payment_method">
-        <option value="">Payment method</option>
-        <option value="cash">Cash</option>
-        <option value="credit_card">Credit card</option>
-        <option value="Suica">Suica</option>
-        <option value="Others">Other</option>
+      Payment method<br>
+      <select name="payment_method" id="payment_method" required>
+        <option value="">-- Select --</option>
+        {% for m in payment_methods %}
+          <option value="{{ m }}">{{ m }}</option>
+        {% endfor %}
       </select>
       <br>
       <button type="submit">Add</button>
@@ -166,7 +166,7 @@
       {% for e in expenses %}
       <tr>
         <td>{{ e[1] }}</td>
-        <td style="color: {{ 'red' if e[2] < 0 else 'green' }}">{{ e[2] }}</td>
+        <td style="background-color: {{ '#ffe5ff' if e[2] < 0 else '#e5ffe5' }}">{{ e[2] }}</td>
         <td>{{ e[3] }}</td>
         <td>{{ e[4] }}</td>
         <td>{{ e[5] }}</td>
@@ -208,6 +208,14 @@
     <h2>Category management</h2>
     <form action="/add_category" method="post">
       <input type="text" name="name" placeholder="Category name" required>
+      <button type="submit">Add</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Payment method management</h2>
+    <form action="/add_payment_method" method="post">
+      <input type="text" name="name" placeholder="Payment method name" required>
       <button type="submit">Add</button>
     </form>
   </div>
