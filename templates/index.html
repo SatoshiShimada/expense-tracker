@@ -132,28 +132,26 @@
     <form method="post">
       Date<br>
       <input type="date" name="date" required><br>
-      Amount<br>
-      <input type="number" name="amount" required><br>
-      <label>Category</label><br>
-      <select name="category" id="category" required>
-        <option value="">-- Select --</option>
-        {% for c in categories %}
-          <option value="{{ c }}">{{ c }}</option>
-        {% endfor %}
-      </select>
-      <br>
-      Memo<br>
-      <input type="text" name="memo"><br>
       Summary<br>
       <input type="text" name="summary" placeholder="Summary"><br>
+      Amount<br>
+      <input type="number" name="amount" required><br>
       Payment method<br>
       <select name="payment_method" id="payment_method" required>
         <option value="">-- Select --</option>
         {% for m in payment_methods %}
           <option value="{{ m }}">{{ m }}</option>
         {% endfor %}
-      </select>
-      <br>
+      </select><br>
+      <label>Category</label><br>
+      <select name="category" id="category" required>
+        <option value="">-- Select --</option>
+        {% for c in categories %}
+          <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select><br>
+      Memo<br>
+      <input type="text" name="memo"><br>
       <button type="submit">Add</button>
     </form>
   </div>
