@@ -283,7 +283,7 @@ def edit(expense_id):
     c = conn.cursor()
 
     c.execute(
-        "SELECT id, date, amount, category, memo FROM expenses WHERE id = ?",
+        "SELECT id, date, amount, category, memo, summary, payment_method FROM expenses WHERE id = ?",
         (expense_id,)
     )
     expense = c.fetchone()
