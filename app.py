@@ -11,10 +11,30 @@ DB_NAME = "kakeibo.db"
 def get_db():
     return sqlite3.connect(DB_NAME)
 
+def migrate_v1_to_v2(c):
+    #c.execute("UPDATE expenses SET amount = -amount WHERE amount > 0")
+    pass
+    return
+
 def init_db():
     conn = get_db()
     c = conn.cursor()
 
+    # schema version
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS schema_version(
+        version INTEGER NOT NULL
+        )
+    """)
+    # initial version
+    row = c.execute("SELECT version FROM schema_version").fetchone()
+    if row is None:
+        c.execute("INSERT INTO schema_version VALUES (1)")
+        version = 1
+    else:
+        version = row[0]
+
+    # expenses table
     c.execute("""
         CREATE TABLE IF NOT EXISTS expenses(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,8 +44,13 @@ def init_db():
         memo TEXT,
         summary TEXT,
         payment_method TEXT
-    )
+        )
     """)
+
+    # migration
+    if version < 2:
+        migrate_v1_to_v2(c)
+        c.execute("UPDATE schema_version SET version = 2")
 
     # migration
     existing_columns = [
