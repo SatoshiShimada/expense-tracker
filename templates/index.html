@@ -99,6 +99,8 @@
           data-category="{{ p[2] }}"
           data-amount="{{ p[3] }}"
           data-memo="{{ p[4] }}"
+          data-summary="{{ p[5] }}"
+          data-payment_method="{{ p[6] }}"
       >
           {{ p[1] }}
       </option>
@@ -110,8 +112,12 @@
     <form method="post">
       Date<br>
       <input type="date" name="date" id="date" required><br>
+      Summary<br>
+      <input type="text" name="summary" id="summary" required><br>
       Amount<br>
       <input type="number" name="amount" id="amount" required><br>
+      Payment method<br>
+      <input type="text" name="payment_method" id="payment_method"><br>
       Category<br>
       <input type="text" name="category" id="category" required><br>
       Memo<br>
@@ -189,15 +195,22 @@
     <form action="/add_preset" method="post">
       Shop name<br>
       <input type="text" name="name" required><br>
+      Summary<br>
+      <input type="text" name="summary" required><br>
+      Amount<br>
+      <input type="number" name="amount"><br>
+      <label>Payment method</label><br>
+      <select name="payment_method" required>
+        {% for m in payment_methods %}
+          <option value="{{ m }}">{{ m }}</option>
+        {% endfor %}
+      </select><br>
       <label>Category</label><br>
       <select name="category" required>
         {% for c in categories %}
           <option value="{{ c }}">{{ c }}</option>
         {% endfor %}
-      </select>
-      <br>
-      Amount<br>
-      <input type="number" name="amount"><br>
+      </select><br>
       Memo<br>
       <input type="text" name="memo"<br>
       <button type="submit">Add preset</button>
@@ -290,6 +303,8 @@
         document.getElementById("category").value = option.dataset.category;
         document.getElementById("amount").value = option.dataset.amount || "";
         document.getElementById("memo").value = option.dataset.memo || option.text;
+        document.getElementById("summary").value = option.dataset.summary;
+        document.getElementById("payment_method").value = option.dataset.payment_method;
   }
   </script>
 

@@ -67,9 +67,20 @@ def init_db():
             name TEXT NOT NULL,
             category TEXT NOT NULL,
             amount INTEGER,
-            memo TEXT
+            memo TEXT,
+            summary TEXT,
+            payment_method TEXT
         )
     """)
+
+    # migration
+    existing_columns = [
+        row[1] for row in c.execute("PRAGMA table_info(presets)")
+    ]
+    if "summary" not in existing_columns:
+        c.execute("ALTER TABLE presets ADD COLUMN summary TEXT")
+    if "payment_method" not in existing_columns:
+        c.execute("ALTER TABLE presets ADD COLUMN payment_method TEXT")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS categories(
@@ -241,12 +252,14 @@ def add_preset():
     conn = get_db()
     c = conn.cursor()
     c.execute(
-            "INSERT INTO presets (name, category, amount, memo) VALUES (?, ?, ?, ?)",
+            "INSERT INTO presets (name, category, amount, memo, summary, payment_method) VALUES (?, ?, ?, ?, ?, ?)",
             (
                 request.form["name"],
                 request.form["category"],
                 request.form["amount"] or None,
                 request.form["memo"],
+                request.form["summary"],
+                request.form["payment_method"],
             )
     )
     conn.commit()
