@@ -32,9 +32,42 @@
       </select><br>
       Memo<br>
       <input type="text" name="memo" value="{{ expense[4] }}"><br>
+      Payer ID<br>
+      <select name="payer_id">
+        <option value="1" {% if 1 == expense[7] %}selected{% endif %}>自分が支払い</option>
+        <option value="2" {% if 2 == expense[7] %}selected{% endif %}>相手が支払い</option>
+      </select>
+      <select name="split_type" onchange="updateSplit()">
+        <option value="half">50:50</option>
+        <option value="me">自分が全額</option>
+        <option value="partner">相手が全額</option>
+        <option value="custom">カスタム</option>
+      </select> <br>
+      自分の負担: <input type="number" name="my_share" value="{{ expense[8] }}"><br>
+      相手の負担: <input type="number" name="partner_share" value="{{ expense[9] }}"><br>
 
       <button type="submit">Save</button>
       <a href="/">Cancel</a>
     </form>
+
+    <script>
+    function updateSplit() {
+          const total = document.querySelector('[name=amount]').value || 0;
+          const type = document.querySelector('[name=split_type').value;
+
+          if (type === "half") {
+            document.querySelector('[name=my_share]').value = Math.floor(total / 2);
+            document.querySelector('[name=partner_share]').value = Math.ceil(total / 2);
+          }
+          if (type === "me") {
+            document.querySelector('[name=my_share]').value = total;
+            document.querySelector('[name=partner_share]').value = 0;
+          }
+          if (type === "partner") {
+            document.querySelector('[name=my_share]').value = 0;
+            document.querySelector('[name=partner_share]').value = total;
+          }
+    }
+    </script>
   </body>
 </html>

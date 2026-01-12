@@ -12,8 +12,21 @@ def get_db():
     return sqlite3.connect(DB_NAME)
 
 def migrate_v1_to_v2(c):
-    #c.execute("UPDATE expenses SET amount = -amount WHERE amount > 0")
-    pass
+    existing_columns = [
+        row[1] for row in c.execute("PRAGMA table_info(expenses)")
+    ]
+    if "summary" not in existing_columns:
+        c.execute("ALTER TABLE expenses ADD COLUMN summary TEXT")
+    if "payment_method" not in existing_columns:
+        c.execute("ALTER TABLE expenses ADD COLUMN payment_method TEXT")
+    return
+
+def migrate_v2_to_v3(c):
+    c.execute("ALTER TABLE expenses ADD COLUMN payer_id INTEGER DEFAULT 1")
+    c.execute("ALTER TABLE expenses ADD COLUMN my_share INTEGER")
+    c.execute("ALTER TABLE expenses ADD COLUMN partner_share INTEGER")
+
+    c.execute("UPDATE expenses SET my_share = amount, partner_share = 0")
     return
 
 def init_db():
@@ -37,13 +50,16 @@ def init_db():
     # expenses table
     c.execute("""
         CREATE TABLE IF NOT EXISTS expenses(
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT NOT NULL,
-        amount INTEGER NOT NULL,
-        category TEXT NOT NULL,
-        memo TEXT,
-        summary TEXT,
-        payment_method TEXT
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            memo TEXT,
+            summary TEXT,
+            payment_method TEXT,
+            payer_id INTEGER NOT NULL,
+            my_share INTEGER NOT NULL,
+            partner_share INTEGER NOT NULL
         )
     """)
 
@@ -52,14 +68,9 @@ def init_db():
         migrate_v1_to_v2(c)
         c.execute("UPDATE schema_version SET version = 2")
 
-    # migration
-    existing_columns = [
-        row[1] for row in c.execute("PRAGMA table_info(expenses)")
-    ]
-    if "summary" not in existing_columns:
-        c.execute("ALTER TABLE expenses ADD COLUMN summary TEXT")
-    if "payment_method" not in existing_columns:
-        c.execute("ALTER TABLE expenses ADD COLUMN payment_method TEXT")
+    if version < 3:
+        migrate_v2_to_v3(c)
+        c.execute("UPDATE schema_version SET version = 3")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS presets(
@@ -130,6 +141,15 @@ def init_db():
         ]
     )
 
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS users(
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL
+        )
+    """)
+
+    c.execute("INSERT OR IGNORE INTO users VALUES (1, '自分'), (2, '相手')")
+
     conn.commit()
     conn.close()
 
@@ -145,14 +165,17 @@ def index():
         memo = request.form["memo"]
         summary = request.form["summary"]
         payment_method = request.form["payment_method"]
+        payer_id = int(request.form["payer_id"])
+        my_share = int(request.form["my_share"])
+        partner_share = int(request.form["partner_share"])
 
         c.execute(
-            "INSERT INTO expenses (date, amount, category, memo, summary, payment_method) VALUES (?, ?, ?, ?, ?, ?)",
-            (date, amount, category, memo, summary, payment_method))
+            "INSERT INTO expenses (date, amount, category, memo, summary, payment_method, payer_id, my_share, partner_share) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (date, amount, category, memo, summary, payment_method, payer_id, my_share, partner_share))
         conn.commit()
         return redirect("/")
 
-    c.execute("SELECT id, date, amount, category, memo, summary, payment_method FROM expenses ORDER BY date DESC")
+    c.execute("SELECT id, date, amount, category, memo, summary, payment_method, payer_id, my_share, partner_share FROM expenses ORDER BY date DESC")
     expenses = c.fetchall()
 
     c.execute("SELECT SUM(amount) FROM expenses WHERE amount < 0")
@@ -199,13 +222,13 @@ def index():
 def export_csv():
     conn = get_db()
     c = conn.cursor()
-    c.execute("SELECT date, amount, category, memo, summary, payment_method FROM expenses")
+    c.execute("SELECT date, amount, category, memo, summary, payment_method, payer_id, my_share, partner_share FROM expenses")
     rows = c.fetchall()
     conn.close()
 
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["date", "amount", "category", "memo", "summary", "payment_method"])
+    writer.writerow(["date", "amount", "category", "memo", "summary", "payment_method", "payer_id", "my_share", "partner_share"])
     writer.writerows(rows)
     
     output.seek(0)
@@ -231,14 +254,17 @@ def import_csv():
 
     for row in reader:
         c.execute(
-            "INSERT INTO expenses (date, amount, category, memo, summary, payment_method) VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO expenses (date, amount, category, memo, summary, payment_method, payer_id, my_share, partner_share) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 row["date"],
                 int(row["amount"]),
                 row["category"],
                 row.get("memo", ""),
                 row.get("summary"),
-                row.get("payment_method")
+                row.get("payment_method"),
+                int(row.get("payer_id")),
+                row.get("my_share"),
+                row.get("partner_share"),
             )
         )
 
@@ -296,7 +322,7 @@ def edit(expense_id):
     c = conn.cursor()
 
     c.execute(
-        "SELECT id, date, amount, category, memo, summary, payment_method FROM expenses WHERE id = ?",
+        "SELECT id, date, amount, category, memo, summary, payment_method, payer_id, my_share, partner_share FROM expenses WHERE id = ?",
         (expense_id,)
     )
     expense = c.fetchone()
@@ -322,7 +348,7 @@ def update(expense_id):
 
     c.execute("""
         UPDATE expenses
-        SET date = ?, amount = ?, category = ?, memo = ?, summary = ?, payment_method = ?
+        SET date = ?, amount = ?, category = ?, memo = ?, summary = ?, payment_method = ?, payer_id = ?, my_share = ?, partner_share = ?
         WHERE id = ?
     """, (
         request.form["date"],
@@ -331,6 +357,9 @@ def update(expense_id):
         request.form["memo"],
         request.form["summary"],
         request.form["payment_method"],
+        request.form["payer_id"],
+        request.form["my_share"],
+        request.form["partner_share"],
         expense_id
     ))
 
