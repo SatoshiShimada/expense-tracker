@@ -90,7 +90,7 @@
   </div>
 
   <div class="card">
-    <h2>Add expense from preset</h2>
+    <h2>Add expense</h2>
     <label>Preset</label><br>
     <select id="presetSelect">
       <option value="">-- Select --</Option>
@@ -113,42 +113,9 @@
       Date<br>
       <input type="date" name="date" id="date" required><br>
       Summary<br>
-      <input type="text" name="summary" id="summary" required><br>
+      <input type="text" name="summary" id="summary" placeholder="Summary"><br>
       Amount<br>
       <input type="number" name="amount" id="amount" required><br>
-      Payment method<br>
-      <input type="text" name="payment_method" id="payment_method"><br>
-      Category<br>
-      <input type="text" name="category" id="category" required><br>
-      Memo<br>
-      <input type="text" name="memo" id="memo"><br>
-      Payer ID<br>
-      <select name="payer_id">
-        <option value="1">自分が支払い</option>
-        <option value="2">相手が支払い</option>
-      </select>
-      <select name="split_type" onchange="updateSplit()">
-        <option value="half">50:50</option>
-        <option value="me">自分が全額</option>
-        <option value="partner">相手が全額</option>
-        <option value="custom">カスタム</option>
-      </select><br>
-      自分の負担: <input type="number" name="my_share" placeholder="自分の負担"><br>
-      相手の負担: <input type="number" name="partner_share" placeholder="相手の負担"><br>
-
-      <button type="submit">Add</button>
-    </form>
-  </div>
-
-  <div class="card">
-    <h2>Add expense</h2>
-    <form method="post">
-      Date<br>
-      <input type="date" name="date" required><br>
-      Summary<br>
-      <input type="text" name="summary" placeholder="Summary"><br>
-      Amount<br>
-      <input type="number" name="amount" required><br>
       Payment method<br>
       <select name="payment_method" id="payment_method" required>
         <option value="">-- Select --</option>
@@ -164,9 +131,9 @@
         {% endfor %}
       </select><br>
       Memo<br>
-      <input type="text" name="memo"><br>
+      <input type="text" name="memo" id="memo"><br>
       Payer ID<br>
-      <select name="payer_id">
+      <select name="payer_id" id="payer_id">
         <option value="1">自分が支払い</option>
         <option value="2">相手が支払い</option>
       </select>
@@ -176,8 +143,8 @@
         <option value="partner">相手が全額</option>
         <option value="custom">カスタム</option>
       </select><br>
-      自分の負担: <input type="number" name="my_share" placeholder="自分の負担"><br>
-      相手の負担: <input type="number" name="partner_share" placeholder="相手の負担"><br>
+      自分の負担: <input type="number" name="my_share" id="my_share" placeholder="自分の負担"><br>
+      相手の負担: <input type="number" name="partner_share" id="partner_share" placeholder="相手の負担"><br>
       <button type="submit">Add</button>
     </form>
   </div>
