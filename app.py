@@ -198,7 +198,7 @@ def index():
     """)
     monthly_totals = c.fetchall()
 
-    c.execute("SELECT id, name, category, amount, memo FROM presets")
+    c.execute("SELECT id, name, category, amount, memo, summary, payment_method FROM presets")
     presets = c.fetchall()
 
     c.execute("SELECT name FROM categories ORDER BY name")

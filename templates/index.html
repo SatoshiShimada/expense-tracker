@@ -122,6 +122,19 @@
       <input type="text" name="category" id="category" required><br>
       Memo<br>
       <input type="text" name="memo" id="memo"><br>
+      Payer ID<br>
+      <select name="payer_id">
+        <option value="1">自分が支払い</option>
+        <option value="2">相手が支払い</option>
+      </select>
+      <select name="split_type" onchange="updateSplit()">
+        <option value="half">50:50</option>
+        <option value="me">自分が全額</option>
+        <option value="partner">相手が全額</option>
+        <option value="custom">カスタム</option>
+      </select><br>
+      自分の負担: <input type="number" name="my_share" placeholder="自分の負担"><br>
+      相手の負担: <input type="number" name="partner_share" placeholder="相手の負担"><br>
 
       <button type="submit">Add</button>
     </form>
