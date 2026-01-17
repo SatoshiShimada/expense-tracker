@@ -3,6 +3,17 @@
   <head>
     <meta charset="utf-8">
     <title>Edit expense</title>
+    <style>
+      input {
+        padding: 6px;
+        margin: 4px 0;
+      }
+      input#memo {
+        width: min(100%, 120ch);
+        min-width: 16ch;
+        box-sizing: border-box;
+      }
+    </style>
   </head>
   <body>
     <h1>Edit expense</h1>
@@ -31,7 +42,7 @@
         {% endfor %}
       </select><br>
       Memo<br>
-      <input type="text" name="memo" value="{{ expense[4] }}"><br>
+      <input type="text" name="memo" id="memo" value="{{ expense[4] }}"><br>
       Payer ID<br>
       <select name="payer_id">
         <option value="1" {% if 1 == expense[7] %}selected{% endif %}>自分が支払い</option>
