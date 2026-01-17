@@ -42,8 +42,8 @@ def init_db():
     # initial version
     row = c.execute("SELECT version FROM schema_version").fetchone()
     if row is None:
-        c.execute("INSERT INTO schema_version VALUES (1)")
-        version = 1
+        c.execute("INSERT INTO schema_version VALUES (3)")
+        version = 3
     else:
         version = row[0]
 
